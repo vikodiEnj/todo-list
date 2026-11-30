@@ -1,7 +1,14 @@
 import { useState, useEffect } from "react";
 import { useGetTaskQuery, useEditTaskMutation } from "../../services/redevApi";
+import type { Task } from "../../types";
+import type { KeyboardEvent } from "react";
 
-const EditTaskForm = ({ id, onDone }) => {
+type EditTaskFormProps = {
+  id: Task["id"];
+  onDone: () => void;
+};
+
+const EditTaskForm = ({ id, onDone }: EditTaskFormProps): React.JSX.Element => {
   const { data, isLoading } = useGetTaskQuery(id);
   const [editTask, { isLoading: isSaving }] = useEditTaskMutation();
 
@@ -19,7 +26,7 @@ const EditTaskForm = ({ id, onDone }) => {
     onDone();
   }
 
-  function handleChange(e) {
+  function handleChange(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") saveEdit();
     else if (e.key === "Escape") onDone();
   }

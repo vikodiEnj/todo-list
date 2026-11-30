@@ -3,7 +3,6 @@ import TaskList from "./features/tasks/TaskList";
 import TaskInput from "./features/tasks/TaskInput";
 import TaskFilter from "./features/filter/TaskFilter";
 import Footer from "./features/tasks/Footer";
-import { useSelector, useDispatch } from "react-redux";
 import {
   useGetTasksQuery,
   useAddTaskMutation,
@@ -12,9 +11,20 @@ import {
 } from "./services/redevApi";
 import { setFilter } from "./features/filter/filterSlice";
 import { setSortOrder } from "./features/filter/sortSlice";
+import { useAppDispatch, useAppSelector } from "./hooks/hooks";
+import LoginForm from "./features/auth/LoginForm";
+import { logout } from "./features/auth/authSlice";
+import { Filter, SortOrder, Task } from "./types";
+import { getErrorMessage } from "./services/getErrorMessage";
 
 function App() {
-  const { data: items = [], error: tasksError, isLoading } = useGetTasksQuery();
+  const token = useAppSelector((state) => state.auth.token);
+  const {
+    data: items = [],
+    error: tasksError,
+    isLoading,
+    refetch,
+  } = useGetTasksQuery(undefined, { skip: !token });
   const [addTask, { isLoading: isAdding, error: addError }] =
     useAddTaskMutation();
   const [deleteTask, { isLoading: isDeleting, error: deleteError }] =
@@ -22,10 +32,10 @@ function App() {
   const [toggleTask, { isLoading: isToggling, error: toggleError }] =
     useToggleTaskMutation();
 
-  const filter = useSelector((state) => state.filter);
-  const sort = useSelector((state) => state.sort);
+  const filter = useAppSelector((state) => state.filter);
+  const sort = useAppSelector((state) => state.sort);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   const loading = isDeleting || isToggling;
 
@@ -49,27 +59,36 @@ function App() {
     }
   });
 
-  function toggleTaskFn(id) {
+  function handleLogout() {
+    localStorage.removeItem("access_token");
+    dispatch(logout());
+  }
+
+  function toggleTaskFn(id: Task["id"]) {
     toggleTask(id);
   }
 
-  function deleteTaskFn(id) {
+  function deleteTaskFn(id: Task["id"]) {
     deleteTask(id);
   }
 
-  function addTaskFn(task) {
-    addTask(task);
+  function addTaskFn(title: Task["title"]) {
+    addTask(title);
   }
 
-  function setFilterFn(filter) {
+  function setFilterFn(filter: Filter) {
     dispatch(setFilter(filter));
   }
 
-  function setSortOrderFn(sort) {
+  function setSortOrderFn(sort: SortOrder) {
     dispatch(setSortOrder(sort));
   }
 
   const leftTasks = items.filter((item) => !item.completed).length;
+
+  if (!token) {
+    return <LoginForm />;
+  }
 
   return (
     <div className="app">
@@ -85,10 +104,12 @@ function App() {
         <p className="loading-text">Загрузка...</p>
       ) : error ? (
         <div className="error-box">
-          <p className="error-title">Что-то пошло не так</p>
+          <p className="error-title">{getErrorMessage(error)}</p>
+          <button onClick={refetch}>Обновить</button>
         </div>
       ) : (
         <TaskList
+          totalCount={items.length}
           items={sortedTasks}
           toggleTask={toggleTaskFn}
           deleteTask={deleteTaskFn}
@@ -96,6 +117,7 @@ function App() {
         />
       )}
       <Footer leftTasks={leftTasks} />
+      <button onClick={handleLogout}>Выйти</button>
     </div>
   );
 }

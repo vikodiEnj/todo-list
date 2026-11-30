@@ -1,12 +1,13 @@
-import { createSlice } from "@reduxjs/toolkit";
+import { createSlice, type PayloadAction } from "@reduxjs/toolkit";
+import type { Filter } from "../../types";
 
-const initialState = "All";
+const initialState = "All" as Filter;
 
 const filterSlice = createSlice({
   name: "filter",
   initialState,
   reducers: {
-    setFilter: (state, action) => {
+    setFilter: (_state, action: PayloadAction<Filter>) => {
       return action.payload;
     },
   },

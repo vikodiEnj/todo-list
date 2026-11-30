@@ -1,63 +1,63 @@
 import { createApi, fetchBaseQuery } from "@reduxjs/toolkit/query/react";
+import type { Task, TaskResponse } from "../types";
+import type { RootState } from "../app/store";
 
 export const redevApi = createApi({
   reducerPath: "redevApi",
   tagTypes: ["Task"],
   baseQuery: fetchBaseQuery({
     baseUrl: `${import.meta.env.VITE_API_URL}`,
-    prepareHeaders: (headers) => {
-      headers.set("Authorization", `Bearer ${import.meta.env.VITE_API_TOKEN}`);
+    prepareHeaders: (headers, { getState }) => {
+      const token = (getState() as RootState).auth.token;
+      if (token) headers.set("Authorization", `Bearer ${token}`);
       return headers;
     },
   }),
   endpoints: (builder) => ({
-    getTasks: builder.query({
+    getTasks: builder.query<Task[], void>({
       query: () => `/todos`,
-      transformResponse: (response) => response.data,
-      providesTags: (result) =>
-        result
-          ? [
-              ...result.map(({ id }) => ({ type: "Task", id })),
-              { type: "Task", id: "LIST" },
-            ]
-          : [{ type: "Task", id: "LIST" }],
+      transformResponse: (response: TaskResponse) => response.data,
+      providesTags: ["Task"],
     }),
-    getTask: builder.query({
+    getTask: builder.query<Task, Task["id"]>({
       query: (id) => ({
         url: `/todos/${id}`,
         method: "GET",
       }),
-      providesTags: (result, error, id) => [{ type: "Task", id }],
+      providesTags: ["Task"],
     }),
-    addTask: builder.mutation({
+    addTask: builder.mutation<Task, Task["title"]>({
       query: (newTask) => ({
         url: "/todos",
         method: "POST",
         body: { title: newTask },
       }),
-      invalidatesTags: [{ type: "Task", id: "LIST" }],
+      invalidatesTags: ["Task"],
     }),
-    toggleTask: builder.mutation({
+    toggleTask: builder.mutation<Task, Task["id"]>({
       query: (id) => ({
         url: `/todos/${id}/toggle`,
         method: "PATCH",
       }),
-      invalidatesTags: (result, error, id) => [{ type: "Task", id }],
+      invalidatesTags: ["Task"],
     }),
-    deleteTask: builder.mutation({
+    deleteTask: builder.mutation<void, Task["id"]>({
       query: (id) => ({
         url: `/todos/${id}`,
         method: "DELETE",
       }),
-      invalidatesTags: (result, error, id) => [{ type: "Task", id }],
+      invalidatesTags: ["Task"],
     }),
-    editTask: builder.mutation({
+    editTask: builder.mutation<
+      Task,
+      { id: Task["id"]; newTitle: Task["title"] }
+    >({
       query: ({ id, newTitle }) => ({
         url: `/todos/${id}`,
         method: "PATCH",
         body: { title: newTitle },
       }),
-      invalidatesTags: (result, error, { id }) => [{ type: "Task", id }],
+      invalidatesTags: ["Task"],
     }),
   }),
 });

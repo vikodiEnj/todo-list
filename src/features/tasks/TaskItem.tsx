@@ -1,7 +1,20 @@
 import { useState } from "react";
 import EditTaskForm from "./EditTaskForm";
+import type { Task } from "../../types";
 
-const TaskItem = ({ item, toggleTask, deleteTask, actionLoading }) => {
+export type TaskItemProps = {
+  item: Task;
+  toggleTask: (id: Task["id"]) => void;
+  deleteTask: (id: Task["id"]) => void;
+  actionLoading: boolean;
+};
+
+const TaskItem = ({
+  item,
+  toggleTask,
+  deleteTask,
+  actionLoading,
+}: TaskItemProps): React.JSX.Element => {
   const [isEditing, setIsEditing] = useState(false);
 
   return (
