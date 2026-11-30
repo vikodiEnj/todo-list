@@ -4,7 +4,7 @@ import TaskInput from "./TaskInput";
 import TaskFilter from "./TaskFilter";
 import Footer from "./Footer";
 import { useEffect } from "react";
-import { useSelector, useDispatch } from "react-redux";
+import { useAppSelector, useAppDispatch } from "./redux/hooks";
 import {
   addTaskAction,
   deleteTaskAction,
@@ -14,13 +14,14 @@ import {
   setSortOrderAction,
   setFilterAction,
 } from "./redux/actions";
+import type { Filter, Sort, Task } from "./types/task";
 
-function App() {
-  const tasks = useSelector((state) => state.tasks);
-  const filter = useSelector((state) => state.filter);
-  const sort = useSelector((state) => state.sort);
+function App(): React.JSX.Element {
+  const tasks = useAppSelector((state) => state.tasks);
+  const filter = useAppSelector((state) => state.filter);
+  const sort = useAppSelector((state) => state.sort);
 
-  const dispatch = useDispatch();
+  const dispatch = useAppDispatch();
 
   useEffect(() => {
     localStorage.setItem("tasks", JSON.stringify(tasks));
@@ -44,19 +45,19 @@ function App() {
     }
   });
 
-  function toggleTask(id) {
+  function toggleTask(id: Task["id"]) {
     dispatch(toggleTaskAction(id));
   }
 
-  function deleteTask(id) {
+  function deleteTask(id: Task["id"]) {
     dispatch(deleteTaskAction(id));
   }
 
-  function addTask(task) {
-    dispatch(addTaskAction(task));
+  function addTask(text: Task["text"]) {
+    dispatch(addTaskAction(text));
   }
 
-  function editTask(id, newText) {
+  function editTask(id: Task["id"], newText: Task["text"]) {
     dispatch(editTaskAction(id, newText));
   }
 
@@ -64,11 +65,11 @@ function App() {
     dispatch(clearCompletedAction());
   }
 
-  function setFilter(filter) {
+  function setFilter(filter: Filter) {
     dispatch(setFilterAction(filter));
   }
 
-  function setSortOrder(sort) {
+  function setSortOrder(sort: Sort) {
     dispatch(setSortOrderAction(sort));
   }
 

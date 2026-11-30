@@ -1,6 +1,9 @@
+import type { Task } from "../types/task";
+import type { TaskAction } from "./actions";
+
 const saved = localStorage.getItem("tasks");
 
-const initialState = saved
+const initialState: Task[] = saved
   ? JSON.parse(saved)
   : [
       { id: 1, text: "Покушать", isComplete: true },
@@ -8,7 +11,10 @@ const initialState = saved
       { id: 3, text: "Пообедать", isComplete: false },
     ];
 
-const taskReducer = (state = initialState, action) => {
+const taskReducer = (
+  state: Task[] = initialState,
+  action: TaskAction,
+): Task[] => {
   switch (action.type) {
     case "addTask":
       return [
@@ -31,8 +37,10 @@ const taskReducer = (state = initialState, action) => {
       );
     case "clearCompleted":
       return state.filter((item) => item.isComplete === false);
-    default:
+    default: {
+      const _exhaustiveCheck: never = action;
       return state;
+    }
   }
 };
 

@@ -1,6 +1,19 @@
-import { useState } from "react";
+import { type KeyboardEvent, useState } from "react";
+import type { Task } from "./types/task";
 
-const TaskItem = ({ item, toggleTask, deleteTask, editTask }) => {
+export type TaskItemProps = {
+  item: Task;
+  toggleTask: (id: Task["id"]) => void;
+  deleteTask: (id: Task["id"]) => void;
+  editTask: (id: Task["id"], text: Task["text"]) => void;
+};
+
+const TaskItem = ({
+  item,
+  toggleTask,
+  deleteTask,
+  editTask,
+}: TaskItemProps): React.JSX.Element => {
   const [isEditing, setIsEditing] = useState(false);
 
   const [draft, setDraft] = useState(item.text);
@@ -14,7 +27,7 @@ const TaskItem = ({ item, toggleTask, deleteTask, editTask }) => {
     }
   }
 
-  function handleChange(e) {
+  function handleKeyDown(e: KeyboardEvent<HTMLInputElement>) {
     if (e.key === "Enter") {
       saveEdit();
     } else if (e.key === "Escape") {
@@ -37,7 +50,7 @@ const TaskItem = ({ item, toggleTask, deleteTask, editTask }) => {
             autoFocus
             value={draft}
             onChange={(e) => setDraft(e.target.value)}
-            onKeyDown={handleChange}
+            onKeyDown={handleKeyDown}
             onBlur={() => setIsEditing(false)}
           />
           <button
