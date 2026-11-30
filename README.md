@@ -3,7 +3,7 @@
 ToDo List на Redux Toolkit с API, полностью типизированный на TypeScript.
 Без `any` в store, слайсах, thunk, эндпоинтах и компонентах.
 
-**Deploy:** _ссылка появится после деплоя_
+**Deploy:** (https://todo-list-ts-rtk.vercel.app)
 
 **Стек:** React 19, Redux Toolkit 2 (`createSlice`, `createAsyncThunk`, RTK Query), React-Redux 9, React Hook Form, TypeScript, Vite.
 **API:** `todo-redev` (JWT-авторизация).
