@@ -1,6 +1,18 @@
 import TaskItem from "./TaskItem";
+import type { Task } from "./types/task";
+import type { TaskItemProps } from "./TaskItem";
 
-const TaskList = ({ tasks, toggleTask, deleteTask, editTask }) => {
+type TaskListProps = Pick<
+  TaskItemProps,
+  "toggleTask" | "deleteTask" | "editTask"
+> & { tasks: Task[] };
+
+const TaskList = ({
+  tasks,
+  toggleTask,
+  deleteTask,
+  editTask,
+}: TaskListProps): React.JSX.Element => {
   return (
     <ul className="task-list">
       {tasks.length === 0 && <li className="empty-state">Задач нет</li>}

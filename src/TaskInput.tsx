@@ -1,6 +1,11 @@
 import { useState } from "react";
+import type { Task } from "./types/task";
 
-const TaskInput = ({ addTask }) => {
+type TaskInputProps = {
+  addTask: (text: Task["text"]) => void;
+};
+
+const TaskInput = ({ addTask }: TaskInputProps): React.JSX.Element => {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   return (
