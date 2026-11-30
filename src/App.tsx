@@ -117,7 +117,9 @@ function App() {
         />
       )}
       <Footer leftTasks={leftTasks} />
-      <button onClick={handleLogout}>Выйти</button>
+      <button className="btn btn-clear" onClick={handleLogout}>
+        Выйти
+      </button>
     </div>
   );
 }
