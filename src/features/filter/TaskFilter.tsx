@@ -1,4 +1,18 @@
-const TaskFilter = ({ filter, setFilter, sortOrder, setSortOrder }) => {
+import type { Filter, SortOrder } from "../../types";
+
+type TaskFilterProps = {
+  filter: Filter;
+  setFilter: (filter: Filter) => void;
+  sortOrder: SortOrder;
+  setSortOrder: (sortOrder: SortOrder) => void;
+};
+
+const TaskFilter = ({
+  filter,
+  setFilter,
+  sortOrder,
+  setSortOrder,
+}: TaskFilterProps): React.JSX.Element => {
   return (
     <div className="task-filter">
       <div className="filter-group">

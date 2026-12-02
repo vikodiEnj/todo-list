@@ -1,6 +1,15 @@
 import { useState } from "react";
+import type { Task } from "../../types";
 
-const TaskInput = ({ addTask }) => {
+type TaskInputProps = {
+  addTask: (title: Task["title"]) => void;
+  actionLoading: boolean;
+};
+
+const TaskInput = ({
+  addTask,
+  actionLoading,
+}: TaskInputProps): React.JSX.Element => {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   return (
@@ -12,6 +21,7 @@ const TaskInput = ({ addTask }) => {
           placeholder="Что нужно сделать?"
           value={text}
           onChange={(e) => setText(e.target.value)}
+          disabled={actionLoading}
         />
         <button
           className="btn btn-primary"
@@ -25,6 +35,7 @@ const TaskInput = ({ addTask }) => {
               setError("");
             }
           }}
+          disabled={actionLoading}
         >
           Добавить
         </button>
